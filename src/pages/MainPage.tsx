@@ -1349,6 +1349,7 @@ import {
 
 import type {
   Instructor,
+  ViewMode,
 } from "../types/instructor";
 
 import MainHeader from "../components/instructor/MainHeader";
@@ -1357,14 +1358,13 @@ import InstructorSearchFilters from "../components/instructor/InstructorSearchFi
 
 import InstructorSortBar from "../components/instructor/InstructorSortBar";
 
-
-
 import InstructorModal from "../components/instructor/InstructorModal";
 
 import {
   isSubsequence,
 } from "../utils/instructorSearch";
 import InstructorCard from "../components/InstructorCard";
+import InstructorList from "../components/instructor/InstructorList";
 
 // ✅ [로그인 기능 추가]
 type MainPageProps = {
@@ -1444,6 +1444,18 @@ const MainPage = ({
     setSort,
   ] = useState("name");
 
+  // 카드 / 목록 보기 (마지막 선택을 브라우저에 기억)
+  const [
+    viewMode,
+    setViewMode,
+  ] = useState<ViewMode>(() =>
+    localStorage.getItem(
+      "instructorViewMode"
+    ) === "list"
+      ? "list"
+      : "card"
+  );
+
   const [
     selectedInstructor,
     setSelectedInstructor,
@@ -1520,36 +1532,6 @@ const MainPage = ({
     loadInstructors();
   }, []);
 
-  // const normalizeTopic = (value: string) =>
-  //   value
-  //     .replace(/\s/g, "")
-  //     .replace(/[·.,/()_-]/g, "")
-  //     .toLowerCase();
-
-  // const matchesSubCategory = (
-  //   topics: string[],
-  //   subCategory: string
-  // ) => {
-  //   const aliases =
-  //     topicAliasMap[subCategory] ?? [
-  //       subCategory,
-  //     ];
-
-  //   return topics.some((topic) => {
-  //     const normalizedTopic =
-  //       normalizeTopic(topic);
-
-  //     return aliases.some((alias) => {
-  //       const normalizedAlias =
-  //         normalizeTopic(alias);
-
-  //       return normalizedTopic.includes(
-  //         normalizedAlias
-  //       );
-  //     });
-  //   });
-  // };
-
   /* ========================================
      Events
   ======================================== */
@@ -1569,6 +1551,16 @@ const MainPage = ({
     );
   };
 
+  const handleViewModeChange = (
+    value: ViewMode
+  ) => {
+    setViewMode(value);
+    localStorage.setItem(
+      "instructorViewMode",
+      value
+    );
+  };
+
   const handleCloseModal =
     useCallback(() => {
       setSelectedInstructor(
@@ -1585,23 +1577,6 @@ const MainPage = ({
       const result =
         instructors.filter(
           (instructor) => {
-            // const categoryMatch =
-            //   category === "전체" ||
-            //   (
-            //     categoryMap[category] ?? []
-            //   ).some((categorySubItem) =>
-            //     matchesSubCategory(
-            //       instructor.topics,
-            //       categorySubItem
-            //     )
-            //   );
-
-            // const subCategoryMatch =
-            //   subCategory === "전체" ||
-            //   matchesSubCategory(
-            //     instructor.topics,
-            //     subCategory
-            //   );
 
             const categoryMatch =
               category ===
@@ -1838,7 +1813,7 @@ const MainPage = ({
             onlySatisfaction={
               onlySatisfaction
             }
-            
+
             onCategoryChange={
               handleCategoryChange
             }
@@ -1916,10 +1891,24 @@ const MainPage = ({
                 onSortChange={
                   setSort
                 }
+                viewMode={viewMode}
+                onViewModeChange={
+                  handleViewModeChange
+                }
               />
 
               {filteredInstructors.length >
               0 ? (
+                viewMode === "list" ? (
+                <InstructorList
+                  instructors={
+                    filteredInstructors
+                  }
+                  onOpen={
+                    setSelectedInstructor
+                  }
+                />
+                ) : (
                 <section className="grid grid-cols-1 gap-5 pb-12 md:grid-cols-2 xl:grid-cols-3">
 
                   {filteredInstructors.map(
@@ -1941,6 +1930,7 @@ const MainPage = ({
                   )}
 
                 </section>
+                )
               ) : (
                 <div className="flex h-60 items-center justify-center rounded-2xl bg-gray-50 text-gray-500">
                   검색 조건에 맞는 강사님이 없습니다.
