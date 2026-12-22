@@ -1,3 +1,6 @@
+// 강사 조회 화면 보기 방식
+export type ViewMode = "card" | "list";
+
 export type HistoryItem = {
   period?: string;
   content: string;

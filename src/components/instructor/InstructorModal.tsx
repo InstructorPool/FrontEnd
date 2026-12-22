@@ -161,6 +161,52 @@ const InstructorModal = ({
             </section>
           )}
 
+                    {/* 대분류 / 강의 가능 분야 */}
+          {(instructor.categories.length > 0 ||
+            instructor.topics.length > 0) && (
+            <section className="mt-8">
+
+              {instructor.categories.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="mb-4 text-lg font-bold">
+                    대분류
+                  </h3>
+
+                  <div className="flex flex-wrap gap-2">
+                    {instructor.categories.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-md bg-[#00337B] px-2.5 py-1 text-sm font-medium text-white"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {instructor.topics.length > 0 && (
+                <div>
+                  <h3 className="mb-4 text-lg font-bold">
+                    강의 가능 분야
+                  </h3>
+
+                  <div className="flex flex-wrap gap-2">
+                    {instructor.topics.map((topic) => (
+                      <span
+                        key={topic}
+                        className="rounded-full border border-[#C7D5E6] bg-[#F1F5FA] px-3 py-1.5 text-sm text-[#00337B]"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </section>
+          )}
+
           {(instructor.workYears ||
             instructor
               .workHistories
