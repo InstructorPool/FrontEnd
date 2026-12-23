@@ -1,11 +1,26 @@
 import {
+  useEffect,
   useRef,
   useState,
+} from "react";
+
+import type {
+  PointerEvent,
 } from "react";
 
 import {
   categoryMap,
 } from "../../data/categories";
+
+// 마우스를 쓰는 넓은 화면에서만 hover로 열고 닫기
+// (터치 / 좁은 화면은 버튼을 눌러서 열기)
+const canHover = (
+  e: PointerEvent
+) =>
+  e.pointerType === "mouse" &&
+  window.matchMedia(
+    "(min-width: 1024px)"
+  ).matches;
 
 const CategoryGuidePopover = () => {
   const [
@@ -54,15 +69,49 @@ const CategoryGuidePopover = () => {
       }, 300);
   };
 
+  /* ========================================
+     Esc 키로 닫기
+  ======================================== */
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleEscape = (
+      e: globalThis.KeyboardEvent
+    ) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      window.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, [isOpen]);
+
   return (
     <div
       className="relative inline-flex"
-      onMouseEnter={
-        handleOpen
-      }
-      onMouseLeave={
-        handleClose
-      }
+      onPointerEnter={(e) => {
+        if (canHover(e)) {
+          handleOpen();
+        }
+      }}
+      onPointerLeave={(e) => {
+        if (canHover(e)) {
+          handleClose();
+        }
+      }}
     >
       {/* ? 버튼 */}
       <button
@@ -99,44 +148,75 @@ const CategoryGuidePopover = () => {
 
       {/* ========================================
           분류 설명
+          좁은 화면: 화면 가운데 팝업 / 넓은 화면: 버튼 아래 팝업
       ======================================== */}
 
       {isOpen && (
         <div
           className="
-            absolute
-            left-0
-            top-full
+            fixed
+            inset-0
             z-[100]
-            w-[670px]
-            pt-2
-            pl-5
+            flex
+            items-center
+            justify-center
+            bg-black/40
+            p-4
+            lg:absolute
+            lg:inset-auto
+            lg:left-1/2
+            lg:top-full
+            lg:block
+            lg:-translate-x-1/2
+            lg:bg-transparent
+            lg:p-0
+            lg:pt-2
           "
-          onMouseEnter={
-            handleOpen
-          }
-          onMouseLeave={
-            handleClose
-          }
+          onClick={(e) => {
+            // 팝업 바깥(어두운 배경)을 누르면 닫기
+            if (
+              e.target ===
+              e.currentTarget
+            ) {
+              setIsOpen(false);
+            }
+          }}
         >
           {/* 실제 팝업 */}
           <div
             className="
-              max-h-[450px]
-              w-[650px]
+              max-h-full
+              w-full
+              max-w-[650px]
               overflow-y-auto
+              overscroll-contain
               rounded-xl
               border
               border-gray-200
               bg-white
-              p-5
+              p-4
               shadow-xl
+              lg:max-h-[450px]
+              lg:w-[650px]
+              lg:p-5
             "
           >
-            <div className="mb-4">
-              <h3 className="text-base font-bold text-gray-900">
+            <div className="relative mb-4">
+              <h3 className="pr-10 text-base font-bold text-gray-900 lg:pr-0">
                 강의 분야 분류 안내
               </h3>
+
+              {/* 닫기 버튼 (좁은 화면에서만 표시) */}
+              <button
+                type="button"
+                onClick={() =>
+                  setIsOpen(false)
+                }
+                aria-label="닫기"
+                className="absolute -right-2 -top-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-2xl text-gray-500 hover:bg-gray-100 hover:text-[#00337B] lg:hidden"
+              >
+                ×
+              </button>
 
               <p className="mt-1 text-xs leading-5 text-gray-500">
                 대분류는 강의 분야의 큰 범주이며,
@@ -149,13 +229,13 @@ const CategoryGuidePopover = () => {
             <div className="overflow-hidden rounded-lg border border-gray-200">
 
               {/* 표 헤더 */}
-              <div className="grid grid-cols-[140px_1fr] bg-[#F1F5FA]">
+              <div className="grid grid-cols-[96px_1fr] sm:grid-cols-[140px_1fr] bg-[#F1F5FA]">
 
-                <div className="border-r border-gray-200 px-4 py-3 text-sm font-bold text-[#00337B]">
+                <div className="border-r border-gray-200 px-3 py-3 sm:px-4 text-sm font-bold text-[#00337B]">
                   대분류
                 </div>
 
-                <div className="px-4 py-3 text-sm font-bold text-[#00337B]">
+                <div className="px-3 py-3 sm:px-4 text-sm font-bold text-[#00337B]">
                   세부분류
                 </div>
 
@@ -173,17 +253,17 @@ const CategoryGuidePopover = () => {
                     key={
                       category
                     }
-                    className="grid grid-cols-[140px_1fr] border-t border-gray-200"
+                    className="grid grid-cols-[96px_1fr] sm:grid-cols-[140px_1fr] border-t border-gray-200"
                   >
                     {/* 대분류 */}
-                    <div className="border-r border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-800">
+                    <div className="border-r border-gray-200 bg-gray-50 px-3 py-3 sm:px-4 text-sm font-semibold text-gray-800">
                       {
                         category
                       }
                     </div>
 
                     {/* 세부분류 */}
-                    <div className="flex flex-wrap gap-1.5 px-4 py-3">
+                    <div className="flex flex-wrap gap-1.5 px-3 py-3 sm:px-4">
 
                       {subCategories.length >
                       0 ? (
