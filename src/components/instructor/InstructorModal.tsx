@@ -90,6 +90,7 @@ const InstructorModal = ({
             instructor.role ||
             instructor.number ||
             instructor.email ||
+            instructor.satisfaction?.trim() ||
             instructor
               .instructorGrade) && (
             <section className="rounded-xl bg-slate-50 p-5">
@@ -157,11 +158,32 @@ const InstructorModal = ({
                   </p>
                 )}
 
+                {/* 만족도 */}
+                {instructor.satisfaction?.trim() && (
+                  <p>
+                    <b>만족도 :</b>{" "}
+                    {instructor.satisfaction}
+                  </p>
+                )}
+
               </div>
             </section>
           )}
 
-                    {/* 대분류 / 강의 가능 분야 */}
+          {/* 소개글 */}
+          {instructor.description?.trim() && (
+            <section className="mt-8">
+              <h3 className="mb-4 text-lg font-bold">
+                소개
+              </h3>
+
+              <p className="whitespace-pre-line text-sm leading-7 text-gray-700">
+                {instructor.description}
+              </p>
+            </section>
+          )}
+
+          {/* 대분류 / 강의 가능 분야 */}
           {(instructor.categories.length > 0 ||
             instructor.topics.length > 0) && (
             <section className="mt-8">
@@ -204,6 +226,38 @@ const InstructorModal = ({
                 </div>
               )}
 
+            </section>
+          )}
+
+          {/* KISIA 강의 이력 */}
+          {(instructor.kisiaLectureHistories?.length ?? 0) > 0 && (
+            <section className="mt-8">
+              <h3 className="mb-5 text-lg font-bold">
+                KISIA 강의 이력
+              </h3>
+
+              <ul className="space-y-3">
+                {instructor.kisiaLectureHistories.map(
+                  (lecture, index) => (
+                    <li
+                      key={index}
+                      className="flex gap-3 text-sm"
+                    >
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00337B]" />
+
+                      <span>
+                        {lecture.period && (
+                          <strong className="mr-3 text-[#00337B]">
+                            {lecture.period}
+                          </strong>
+                        )}
+
+                        {lecture.content}
+                      </span>
+                    </li>
+                  )
+                )}
+              </ul>
             </section>
           )}
 

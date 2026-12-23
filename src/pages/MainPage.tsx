@@ -1366,7 +1366,7 @@ import {
 import InstructorCard from "../components/InstructorCard";
 import InstructorList from "../components/instructor/InstructorList";
 
-// ✅ [로그인 기능 추가]
+// [로그인 기능 추가]
 type MainPageProps = {
   userEmail: string;
   onLogout: () => void;
